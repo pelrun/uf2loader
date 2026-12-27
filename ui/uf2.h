@@ -4,6 +4,7 @@ enum uf2_result_e {
   UF2_WRONG_PLATFORM,
   UF2_BAD,
   UF2_UNKNOWN,
+  UF2_FLASH_FAILED,
 };
 
 

@@ -117,6 +117,9 @@ void load_firmware_by_path(const char *path)
       text_directory_ui_set_status("ERR: Not for this device");
       DEBUG_PRINT("wrong platform\n");
       break;
+    case UF2_FLASH_FAILED:
+      text_directory_ui_set_status("ERR: Flash write failed");
+      break;
     case UF2_BAD:
       text_directory_ui_set_status("ERR: Bad UF2 file");
       DEBUG_PRINT("bad uf2\n");

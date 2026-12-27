@@ -239,10 +239,11 @@ enum uf2_result_e __attribute__((optimize("-O0"))) load_application_from_uf2(con
       if (ensure_sector_erased(b->target_addr) < 0)
       {
         DEBUG_PRINT("Erase failed for block %d at address 0x%08x\n", b->block_no, b->target_addr);
-        return UF2_UNKNOWN;
+        goto flash_failed;
       }
 
-      FLASH_PROG(b->target_addr, b->data, FLASH_PAGE_SIZE);
+      if (FLASH_PROG(b->target_addr, b->data, FLASH_PAGE_SIZE) < 0)
+        goto flash_failed;
 
       s.num_blks_written++;
     }
@@ -261,10 +262,11 @@ enum uf2_result_e __attribute__((optimize("-O0"))) load_application_from_uf2(con
         if (ensure_sector_erased(b->target_addr) < 0)
         {
           // Don't even attempt to program if the erase fails
-          return UF2_UNKNOWN;
+          goto flash_failed;
         }
 
-        FLASH_PROG(b->target_addr, b->data, FLASH_PAGE_SIZE);
+        if (FLASH_PROG(b->target_addr, b->data, FLASH_PAGE_SIZE) < 0)
+          goto flash_failed;
       }
 
       s.num_blks_written++;
@@ -303,6 +305,10 @@ enum uf2_result_e __attribute__((optimize("-O0"))) load_application_from_uf2(con
 #endif
 
   return UF2_LOADED;
+
+flash_failed:
+  f_close(&fp);
+  return UF2_FLASH_FAILED;
 }
 
 static bool check_generic_block(const struct uf2_block* b)
