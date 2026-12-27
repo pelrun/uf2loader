@@ -59,11 +59,14 @@ To use the USB Mass Storage mode, connect the PC to the pico's micro-usb port *a
 If the Pico is connected to the PC before turning on PicoCalc, the Pico will power up before the keyboard is available and things will get confused. Unplug and power-cycle the PicoCalc, enter the menu, then connect USB.
 
 ## Technical Implementation Notes
-On the RP2040, the top 16k of flash is occupied and must not be overwritten by the application. 8k is for the bootloader, and 8k is used by the bluetooth stack on the W.
+On the RP2040, keep the top 16 KiB of flash reserved (8 KiB for the bootloader
+and 8 KiB for the Bluetooth stack on the Pico W). The RP2040 does not enforce
+this boundary.
 
-As the RP2040 does not have a mechanism for write protecting flash regions, the application has to manually avoid flashing this area, and so the bootloader stores some information in the application vector table for use by the developer to know how much free flash space is available in place of the `PICO_FLASH_SIZE_BYTES` macro.
-
-If the magic number (`0xe98cc638`) is present at `XIP_BASE+0x110`, then the word at `XIP_BASE+0x114` is the size of the safe flash area. The application is free to erase or reflash any addresses below this without affecting the bootloader.
+If the word at `XIP_BASE + 0x110` is `0xe98cc638`, the word at `XIP_BASE + 0x114`
+is the first reserved XIP address. Subtract `XIP_BASE` to get the size of the
+application area in bytes, including the program itself. For example, on a
+2 MiB Pico, `0x101fc000 - 0x10000000` gives `0x1fc000` bytes.
 
 On the RP2350, a flash partition is used, and the application can't directly overwrite (or even see) the bootloader in the normal case (please use RP2350's `rom_flash_op` instead of the old `flash_range_erase/flash_range_program` apis, which do not care about the partition table.) The application can get the size of the partition via the bootrom API. (see `bl_app_partition_get_info()` in proginfo.c for an implementation.)
 

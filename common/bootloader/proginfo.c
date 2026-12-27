@@ -222,7 +222,7 @@ size_t bl_proginfo_flash_size(void)
 {
   if (bl_proginfo_valid())
   {
-    return proginfo->flash_end;
+    return proginfo->flash_end - XIP_BASE;
   }
 
   return PICO_FLASH_SIZE_BYTES;
