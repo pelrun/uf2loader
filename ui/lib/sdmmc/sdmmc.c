@@ -390,14 +390,9 @@ bool MMC_disk_read(uint8_t *buff,     /* Pointer to the data buffer to store rea
     cmd = CMD17;
   }
 
-  if (send_cmd(cmd, sect) == 0) {
-    rcvr_datablock(buff, count * 512);
-    count = 0;
-  }
-
+  bool ok = send_cmd(cmd, sect) == 0 && rcvr_datablock(buff, count * 512);
   deselect();
-
-  return (count == 0);
+  return ok;
 }
 
 /*-----------------------------------------------------------------------*/
